@@ -1,7 +1,6 @@
 ﻿# python-functions-game
 
 
-<img width="1418" height="887" alt="image" src="https://github.com/user-attachments/assets/01b426c3-3844-49d0-8dce-8d83e4224ab9" />
 
 
 # מעבדת הפונקציות – פייתון 🐍
