@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>מעבדת הפונקציות – פייתון</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amatic+SC:wght@700&family=Varela+Round&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#FDFCF6; --grid:#DDE8F3; --ink:#26262E; --mut:#5C5C6B;
+  --pyb:#3776AB; --pyy:#FFD43B; --hy:#FFE98A; --hg:#B5EFC8; --hb:#D3E3FA;
+  --red:#C62828; --ok:#1B7E3A;
+  --kw:#A626A4; --ty:#0B61A4; --fn:#C35A00; --cm:#8A8A96; --st:#2E7D32;
+  --mono:"JetBrains Mono", Consolas, monospace;
+  --hand:"Amatic SC", "Varela Round", sans-serif;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{
+  font-family:"Varela Round", Arial, sans-serif; color:var(--ink); font-size:17px; line-height:1.55;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px, transparent 1px),linear-gradient(90deg,var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 18px}
+.sk{border:2.5px solid var(--ink);border-radius:16px 5px 20px 6px / 6px 18px 5px 16px;background:#fff;box-shadow:3px 4px 0 rgba(38,38,46,.18)}
+
+/* ---------- header ---------- */
+header{padding:16px 0 10px}
+.copy{margin:0 0 10px;color:var(--mut);font-size:14px}
+.copy a{color:var(--pyb)}
+h1{font-family:var(--hand);font-size:clamp(46px,8vw,72px);line-height:1;margin:0;display:inline-block;position:relative}
+h1::after{content:"";position:absolute;inset:auto -4px -6px -4px;height:12px;background:var(--pyy);z-index:-1;border-radius:50% 40% 60% 30%;transform:rotate(-1deg)}
+.sub{color:var(--mut);margin:14px 0 0}
+.hrow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:14px}
+.stats{display:flex;gap:14px;flex-wrap:wrap}
+.stat{background:var(--hy);padding:2px 12px;font-weight:700;transform:rotate(-1deg)}
+.stat b{font-family:var(--hand);font-size:30px;vertical-align:-3px;margin-inline-end:4px}
+.stat.g{background:var(--hg);transform:rotate(1deg)}
+
+/* ---------- tiles ---------- */
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 26px}
+.tile{position:relative;width:54px;height:54px;font-family:var(--hand);font-size:30px;cursor:pointer;color:var(--ink);transition:transform .1s}
+.tile:nth-child(odd){transform:rotate(-2deg)} .tile:nth-child(even){transform:rotate(1.5deg)}
+.tile:hover{transform:rotate(0) scale(1.06)}
+.tile.cur{background:var(--pyy);border-width:3.5px}
+.tile.done{background:var(--hg)}
+.tile.cur.done{background:linear-gradient(135deg,var(--pyy) 50%,var(--hg) 50%)}
+.tile .badge{position:absolute;top:-10px;left:-8px;font-size:15px;font-family:"Varela Round";line-height:1}
+
+/* ---------- buttons ---------- */
+.btn{font:inherit;font-weight:700;border:2.5px solid var(--ink);background:#fff;color:var(--ink);padding:9px 18px;min-height:46px;cursor:pointer;
+  border-radius:14px 4px 16px 5px / 5px 14px 4px 16px;box-shadow:3px 3px 0 var(--ink);transition:transform .08s, box-shadow .08s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{transform:rotate(-1deg)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn:focus-visible,.tile:focus-visible,.opt:focus-visible{outline:3px solid var(--pyb);outline-offset:3px}
+.btn.run{background:var(--hg);font-family:var(--mono);letter-spacing:1px;font-size:18px}
+.btn.found{background:var(--hb)}
+.btn.small{min-height:36px;padding:5px 12px;font-size:15px}
+.btn[disabled]{opacity:.55;cursor:wait}
+
+/* ---------- cards ---------- */
+.card{padding:22px 24px 24px;margin-bottom:28px;position:relative}
+.card .tape{position:absolute;top:-14px;left:50%;width:120px;height:26px;background:rgba(255,212,59,.7);transform:translateX(-50%) rotate(-3deg)}
+h2{font-family:var(--hand);font-size:44px;line-height:1.1;margin:0 0 14px}
+h3{font-family:var(--hand);font-size:32px;margin:22px 0 8px}
+
+/* ---------- code ---------- */
+.code{font-family:var(--mono);font-size:17px;direction:ltr;text-align:left;padding:18px 20px;margin:0 0 16px;line-height:1.8;overflow-x:auto;white-space:nowrap}
+.code.def{background:#FFFDF0}
+.code.call{background:#F3F8FF}
+.kw{color:var(--kw);font-weight:700}.ty{color:var(--ty);font-weight:700}.fn{color:var(--fn);font-weight:700}.cm{color:var(--cm)}.st{color:var(--st)}
+.body{border-left:2px dashed #bbb;margin-left:10px;padding-left:22px;transition:background .3s}
+.body.think{background:rgba(255,212,59,.35)}
+.pw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:top}
+.slot{display:inline-block;min-width:38px;height:26px;margin-top:6px;border:2px dashed #aaa;border-radius:4px;font-size:14px;line-height:22px;padding:0 6px;text-align:center;color:var(--ink);
+  max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative;transition:background .3s}
+.slot::before{content:"▲";position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-size:10px;color:#999}
+.slot.inl{margin-top:0;vertical-align:middle}
+.slot.inl::before{content:none}
+.slot.full{border-style:solid;border-color:var(--ink);background:var(--hy);font-weight:700}
+.slot.err{border-style:solid;border-color:var(--red);background:#FFE1E1;color:var(--red);font-weight:700}
+.rt{display:inline-block;padding:0 6px;border:2px dashed #aaa;border-radius:4px;color:#999;line-height:22px}
+.rt.on{border-color:transparent;color:var(--ty);font-weight:700;padding:0}
+input.arg{font-family:var(--mono);font-size:16px;direction:ltr;text-align:center;background:var(--hy);border:2px dashed var(--ink);padding:4px 8px;min-width:120px;max-width:320px;border-radius:3px;color:var(--ink);vertical-align:middle}
+input.arg::placeholder{color:#8a7a2a;font-family:"Varela Round";font-size:14px}
+input.arg:focus{outline:none;border-style:solid;background:#FFF6C4}
+input.arg.bad{border-color:var(--red);background:#FFE7E7}
+.actions{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:6px}
+.fb{margin:12px 0 0;font-weight:700;min-height:1px}
+.fb.bad{color:var(--red)} .fb.good{color:var(--ok)}
+.hint{margin:10px 0 0;background:#FFF8D6;border-right:5px solid var(--pyy);padding:8px 12px}
+.note{color:var(--mut);margin:12px 0 0;font-size:15px}
+
+/* ---------- flying chips ---------- */
+.chip{position:fixed;z-index:50;background:var(--pyy);color:var(--ink);font-family:var(--mono);font-weight:700;font-size:15px;padding:2px 10px;border:2px solid var(--ink);border-radius:4px;box-shadow:2px 3px 0 rgba(38,38,46,.25);pointer-events:none;white-space:nowrap;direction:ltr}
+.chip.ret{background:var(--hg)}
+.chip.err{background:#FFD0D0;color:var(--red)}
+
+/* ---------- history ---------- */
+.hist{list-style:none;padding:0;margin:0}
+.hist li{display:flex;gap:12px;align-items:baseline;padding:8px 2px;border-bottom:1px solid #e6e6ee;flex-wrap:wrap}
+.hist .n{color:var(--mut);font-size:14px;min-width:56px}
+.hist code{font-family:var(--mono);direction:ltr;unicode-bidi:isolate;font-size:15px}
+.hist .out{font-weight:700;background:var(--hy);padding:0 6px}
+.hist .out.e{background:#FFE1E1;color:var(--red)}
+.empty{color:var(--mut)}
+
+/* ---------- decode ---------- */
+.q{margin:18px 0 6px;font-weight:700}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opts.col{flex-direction:column;align-items:stretch}
+.opt{font:inherit;text-align:right;border:2px solid var(--ink);background:#fff;padding:8px 14px;cursor:pointer;border-radius:10px 3px 12px 4px / 4px 10px 3px 12px;color:var(--ink)}
+.opt.mono{font-family:var(--mono);direction:ltr;min-width:70px;text-align:center}
+.opt:hover{background:#FFF8D6}
+.opt.right{background:var(--hg);border-width:3px}
+.opt.wrong{background:#FFE1E1;border-color:var(--red);color:var(--red);animation:shake .35s}
+.opt[disabled]{cursor:default}
+@keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+.solved{margin-top:18px;padding:10px 14px;background:var(--hg);font-weight:700;border:2px solid var(--ok);border-radius:8px}
+textarea.ed{width:100%;min-height:190px;font-family:var(--mono);font-size:15px;direction:ltr;text-align:left;padding:12px 14px;background:#1F2430;color:#E8EAF0;border:2.5px solid var(--ink);border-radius:8px;line-height:1.6;tab-size:4;resize:vertical}
+textarea.ed:focus{outline:3px solid var(--pyb)}
+.pyout{white-space:pre-wrap;font-family:var(--mono);font-size:14px;direction:ltr;text-align:left;padding:10px 12px;border-radius:6px;margin-top:10px}
+.pyout.good{background:#E5F8EC;color:var(--ok)} .pyout.bad{background:#FFEDED;color:var(--red)} .pyout.info{background:#EEF3FB;color:var(--pyb)}
+details{margin-top:14px} summary{cursor:pointer;color:var(--pyb);font-weight:700}
+details pre{font-family:var(--mono);direction:ltr;text-align:left;background:#FFFDF0;border:2px dashed #bbb;padding:12px;border-radius:6px;overflow-x:auto}
+.how{margin:0 0 26px;padding:14px 20px}
+.how summary{font-family:var(--hand);font-size:30px;color:var(--ink)}
+.how ol{margin:8px 0 4px;padding-inline-start:22px}
+footer{color:var(--mut);font-size:14px;padding:10px 0 40px;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+footer button{font:inherit;background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;padding:0}
+#print{display:none}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:600px){.card{padding:18px 14px}.code{font-size:15px;padding:14px}h2{font-size:38px}}
+@media print{
+  body{background:none}
+  #app{display:none}
+  #print{display:block;font-size:13px}
+  #print h1::after{display:none}
+  #print .ps{border:1.5px solid #333;border-radius:6px;padding:8px 12px;margin:0 0 10px;break-inside:avoid}
+  #print code,#print pre{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+  #print pre{text-align:left;margin:4px 0;white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="wrap">
+    <p class="copy">© אילון מעיין · בהשראת <a href="https://ofrilin.github.io/functions-game/" target="_blank" rel="noopener">functions-game</a> של עפרי לין סטרשנוב</p>
+    <h1>מעבדת הפונקציות 🐍</h1>
+    <p class="sub">שולחים ערכים לפונקציה, מגלים מה היא עושה – ואז כותבים אותה בעצמכם בפייתון.</p>
+    <div class="hrow">
+      <div class="stats">
+        <span class="stat g">✓ <b id="cDone">0</b>/<span id="cTot">16</span> שלבים</span>
+        <span class="stat">★ <b id="cBonus">0</b> בונוסים</span>
+      </div>
+      <button class="btn small" id="pdfBtn" type="button">⬇ הורדת דף סיכום (PDF)</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <details class="how sk">
+      <summary>איך משחקים?</summary>
+      <ol>
+        <li>כל שלב הוא פונקציה בפייתון שהקוד שלה <b>מוסתר</b>. רואים רק מה היא מקבלת.</li>
+        <li>כתבו ערכים בתיבות הצהובות ולחצו <b>RUN</b>. הערכים "נכנסים" לפרמטרים, והתוצאה חוזרת למשתנה.</li>
+        <li>נסו כמה ערכים שונים. כשנראה לכם שהבנתם – לחצו <b>גיליתי מה הפונקציה עושה!</b> וענו על השאלות.</li>
+        <li>בונוס ★: כתבו את הפונקציה בעצמכם. הקוד שלכם ירוץ בפייתון אמיתי בתוך הדפדפן ויבדק מול כמה ערכים.</li>
+      </ol>
+      <p class="note">איך כותבים ערכים: מספר שלם <code dir="ltr">7</code>, מספר עשרוני <code dir="ltr">2.5</code>, מחרוזת בתוך מרכאות <code dir="ltr">"hello"</code>, רשימה <code dir="ltr">[3, -1, 8]</code>.</p>
+    </details>
+
+    <nav class="tiles" id="tiles" aria-label="שלבים"></nav>
+    <div id="stage"></div>
+  </main>
+
+  <footer class="wrap">
+    <span>© אילון מעיין</span>
+    <button type="button" id="resetBtn">איפוס כל ההתקדמות</button>
+  </footer>
+</div>
+<div id="print"></div>
+
+<!-- Python test harness (runs inside Pyodide, in a Web Worker) -->
+<script type="text/plain" id="harness">
+import json, ast, math
+
+def _eq(a, b):
+    if isinstance(a, bool) or isinstance(b, bool):
+        return type(a) is type(b) and a == b
+    if isinstance(a, float) or isinstance(b, float):
+        return (isinstance(a, (int, float)) and isinstance(b, (int, float))
+                and math.isclose(a, b, rel_tol=1e-9, abs_tol=1e-9))
+    return type(a) is type(b) and a == b
+
+import sys, time
+
+class _Timeout(BaseException):
+    pass
+
+_deadline = time.time() + 3
+def _tracer(frame, event, arg):
+    if time.time() > _deadline:
+        raise _Timeout()
+    return _tracer
+
+_tests = json.loads(TESTS_JSON)
+_ns = {}
+_res = {"status": "ok", "passed": 0, "total": len(_tests)}
+sys.settrace(_tracer)
+try:
+    try:
+        exec(SRC, _ns)
+    except SyntaxError as e:
+        _res = {"status": "syntax", "msg": f"{type(e).__name__} (line {e.lineno}): {e.msg}"}
+    except Exception as e:
+        _res = {"status": "syntax", "msg": f"{type(e).__name__}: {e}"}
+    else:
+        _fn = _ns.get(NAME)
+        if not callable(_fn):
+            _res = {"status": "noname"}
+        else:
+            for _t in _tests:
+                _args = [ast.literal_eval(a) for a in _t["args"]]
+                _exp = ast.literal_eval(_t["exp"])
+                try:
+                    _got = _fn(*_args)
+                except Exception as e:
+                    _res.update(status="fail", call=_t["call"], got=f"{type(e).__name__}: {e}", exp=_t["exp"])
+                    break
+                if not _eq(_got, _exp):
+                    _res.update(status="fail", call=_t["call"], got=repr(_got), exp=_t["exp"])
+                    break
+                _res["passed"] += 1
+except _Timeout:
+    _res = {"status": "timeout"}
+finally:
+    sys.settrace(None)
+json.dumps(_res, ensure_ascii=False)
+</script>
+
+<script>
+/* =========================================================
+   Python-value helpers
+   ========================================================= */
+class PyError extends Error { constructor(name, msg){ super(name + ': ' + msg); this.pyName = name; } }
+const pyMod = (a, b) => { if (b === 0) throw new PyError('ZeroDivisionError', 'integer modulo by zero'); return ((a % b) + b) % b; };
+const MAXN = 1000000;
+const TYPE_LABEL = { int:'int', float:'float', bool:'bool', str:'str', list:'list[int]' };
+
+function strRepr(s){
+  const q = (s.includes("'") && !s.includes('"')) ? '"' : "'";
+  return q + s.replace(/\\/g, '\\\\').replace(new RegExp(q, 'g'), '\\' + q).replace(/\n/g, '\\n') + q;
+}
+function pyRepr(v, type){
+  switch (type){
+    case 'int':   return String(Object.is(v, -0) ? 0 : v);
+    case 'float': {
+      if (v === Infinity) return 'inf'; if (v === -Infinity) return '-inf'; if (Number.isNaN(v)) return 'nan';
+      const s = String(v); return /[.e]/.test(s) ? s : s + '.0';
+    }
+    case 'bool':  return v ? 'True' : 'False';
+    case 'str':   return strRepr(v);
+    case 'list':  return '[' + v.map(x => String(x)).join(', ') + ']';
+  }
+  return String(v);
+}
+
+/* parse what the student typed into a value of the parameter's type */
+function parseArg(raw, type){
+  const t = raw.trim();
+  if (!t) return { empty:true };
+  const isNum = /^[+-]?(\d+\.?\d*|\.\d+)$/.test(t);
+  const range = v => Math.abs(v) > MAXN ? { err:'במעבדה הזו משתמשים במספרים עד מיליון (1000000).' } : null;
+  switch (type){
+    case 'int': {
+      if (/^[+-]?\d+$/.test(t)){ const v = parseInt(t, 10); return range(v) || { v }; }
+      if (isNum) return { err:'הפרמטר הזה הוא int – מספר שלם, בלי נקודה עשרונית.' };
+      if (/^["']/.test(t)) return { err:'הפרמטר הזה הוא int – מספר, לא מחרוזת. כתבו בלי מרכאות.' };
+      return { err:'הפרמטר הזה הוא int – כתבו מספר שלם, למשל 7 או -3.' };
+    }
+    case 'float': {
+      if (isNum){ const v = parseFloat(t); return range(v) || { v }; }
+      return { err:'הפרמטר הזה הוא float – כתבו מספר, למשל 2.5.' };
+    }
+    case 'str': {
+      const m = t.match(/^"([^"\\]*)"$/) || t.match(/^'([^'\\]*)'$/);
+      if (m){ if (m[1].length > 60) return { err:'מחרוזת עד 60 תווים, בבקשה.' }; return { v:m[1] }; }
+      if (/^["']/.test(t)) return { err:'המחרוזת צריכה להיפתח ולהיסגר באותן מרכאות, למשל "hello".' };
+      return { err:'הפרמטר הזה הוא str – כותבים מחרוזת בתוך מרכאות, למשל "' + t.slice(0,12) + '".' };
+    }
+    case 'list': {
+      if (/^\[\s*([+-]?\d+\s*(,\s*[+-]?\d+\s*)*,?\s*)?\]$/.test(t)){
+        const v = t.slice(1, -1).split(',').map(s => s.trim()).filter(Boolean).map(Number);
+        if (v.length > 20) return { err:'עד 20 מספרים ברשימה, בבקשה.' };
+        if (v.some(x => Math.abs(x) > MAXN)) return range(MAXN + 1);
+        return { v };
+      }
+      return { err:'הפרמטר הזה הוא רשימה של מספרים שלמים – כותבים בסוגריים מרובעים, למשל [3, -1, 8].' };
+    }
+  }
+}
+
+/* =========================================================
+   The 16 hidden functions
+   ========================================================= */
+const STEPS = [
+ { name:'step1', params:[['a','int'],['b','int']], ret:'int', res:'answer',
+   fn:(a,b)=>a+b,
+   hint:'נסו 2 ו־3, אחר כך 10 ו־0, ואחר כך 5 ו־-5. מה הקשר בין התוצאה לשני המספרים?',
+   choices:['מחזירה את הסכום של a ו־b','מחזירה את המספר הגדול מבין a ו־b','מחזירה את ההפרש a פחות b','מחזירה את המכפלה של a ו־b'], answer:0,
+   tests:[[2,3],[0,0],[-4,10],[100,23],[-7,-8]],
+   sol:'    return a + b' },
+
+ { name:'step2', params:[['n','int']], ret:'int', res:'y',
+   fn:n=>n*n,
+   hint:'נסו 1, 2, 3, 4. שימו לב: ב־2 כמה תשובות שונות מתאימות! נסו גם מספר שלילי.',
+   choices:['מחזירה את n כפול 2','מחזירה את n בריבוע (n כפול n)','מחזירה את n ועוד 2','מחזירה את הערך המוחלט של n'], answer:1,
+   tests:[[0],[1],[2],[5],[-3],[12]],
+   sol:'    return n * n' },
+
+ { name:'step3', params:[['price','float'],['count','int']], ret:'float', res:'total',
+   fn:(p,c)=>p*c,
+   hint:'נסו מחיר 10 וכמות 3, ואז מחיר 2.5 וכמות 4. ולמה התוצאה תמיד עם נקודה עשרונית?',
+   choices:['מחזירה את המחיר ועוד הכמות','מחזירה את המחיר של פריט אחד: price חלקי count','מחזירה את המחיר הכולל: price כפול count','מחזירה את price אם count חיובי, אחרת 0'], answer:2,
+   tests:[[10,3],[2.5,4],[0,7],[19.9,0],[1.5,10]],
+   sol:'    return price * count' },
+
+ { name:'step4', params:[['temp','float']], ret:'bool', res:'hot',
+   fn:t=>t>30,
+   hint:'נסו 20, אחר כך 35, ואז בדיוק 30. מה קורה בגבול?',
+   choices:['True אם temp גדול או שווה ל־30, אחרת False','True אם temp גדול מ־30, אחרת False','True אם temp חיובי, אחרת False','True אם temp קטן מ־30, אחרת False'], answer:1,
+   tests:[[20],[35],[30],[30.5],[-5]],
+   sol:'    return temp > 30' },
+
+ { name:'step5', params:[['a','int'],['b','int']], ret:'bool', res:'ok',
+   fn:(a,b)=>pyMod(a,b)===0,
+   hint:'נסו 10 ו־5, אחר כך 10 ו־3, ואחר כך 12 ו־4. ומה קורה כש־b הוא 0? 💥',
+   choices:['True אם a גדול מ־b','True אם a ו־b שניהם זוגיים','True אם a מתחלק ב־b בלי שארית','True אם b קטן מ־a וגם חיובי'], answer:2,
+   tests:[[10,5],[10,3],[12,4],[7,7],[0,5],[9,2]],
+   sol:'    return a % b == 0' },
+
+ { name:'step6', params:[['n','int']], ret:'str', res:'kind',
+   fn:n=>pyMod(n,2)===0?'even':'odd',
+   hint:'נסו כמה מספרים ברצף: 1, 2, 3, 4. ומה עם 0 ומספרים שליליים?',
+   choices:['מחזירה "even" אם n חיובי, ו־"odd" אם הוא שלילי','מחזירה "even" אם n זוגי, ו־"odd" אם הוא אי־זוגי','מחזירה "even" אם n גדול מ־10, אחרת "odd"','מחזירה "even" אם n מתחלק ב־3, אחרת "odd"'], answer:1,
+   tests:[[1],[2],[0],[-3],[100]],
+   sol:'    if n % 2 == 0:\n        return "even"\n    return "odd"' },
+
+ { name:'step7', params:[['a','int'],['b','int'],['c','int']], ret:'int', res:'m',
+   fn:(a,b,c)=>Math.min(a,b,c),
+   hint:'נסו 5, 2, 9. ואז 1, 8, 3. איזה מבין שלושת המספרים חוזר?',
+   choices:['מחזירה תמיד את b','מחזירה את הגדול מבין השלושה','מחזירה את האמצעי מבין השלושה','מחזירה את הקטן מבין השלושה'], answer:3,
+   tests:[[5,2,9],[1,8,3],[7,7,7],[-2,0,-9],[4,6,5]],
+   sol:'    smallest = a\n    if b < smallest:\n        smallest = b\n    if c < smallest:\n        smallest = c\n    return smallest\n    # או פשוט: return min(a, b, c)' },
+
+ { name:'step8', params:[['n','int']], ret:'int', res:'d',
+   fn:n=>{ n=Math.abs(n); let s=0; while(n>0){ s+=n%10; n=Math.floor(n/10); } return s; },
+   hint:'נסו 123, ואז 505, ואז 9. מה קורה לספרות של המספר?',
+   choices:['מחזירה את סכום הספרות של n','מחזירה את מספר הספרות של n','מחזירה את הספרה האחרונה של n','מחזירה את n הפוך'], answer:0,
+   tests:[[123],[505],[9],[0],[-48],[99999]],
+   sol:'    n = abs(n)\n    total = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n    return total' },
+
+ { name:'step9', params:[['n','int']], ret:'int', res:'s',
+   fn:n=>n<=0?0:n*(n+1)/2,
+   hint:'נסו 1, 2, 3, 4, 5 ורשמו את התוצאות. בכמה הן גדלות כל פעם? ומה קורה עם 0 או מספר שלילי?',
+   choices:['מחזירה את המכפלה 1·2·…·n (עצרת)','מחזירה את n כפול 2 פחות 1','מחזירה את n בריבוע','מחזירה את הסכום 1+2+…+n'], answer:3,
+   tests:[[1],[2],[3],[10],[0],[-4],[100]],
+   sol:'    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total' },
+
+ { name:'step10', params:[['text','str']], ret:'int', res:'size',
+   fn:t=>[...t].length,
+   hint:'נסו "cat", ואחר כך "hello world". שימו לב לרווח! ומה עם ""?',
+   choices:['מחזירה את מספר האותיות בלי רווחים','מחזירה את מספר התווים במחרוזת (כולל רווחים)','מחזירה את מספר המילים','מחזירה את מספר התנועות (a, e, i, o, u)'], answer:1,
+   tests:[['cat'],['hello world'],[''],['  '],['Python!']],
+   sol:'    return len(text)' },
+
+ { name:'step11', params:[['text','str']], ret:'str', res:'r',
+   fn:t=>[...t].reverse().join(''),
+   hint:'נסו "abc" ואחר כך "hello". ומה יוצא מ־"abba"?',
+   choices:['מחזירה את המחרוזת באותיות גדולות','מחזירה את המחרוזת הפוכה (מהסוף להתחלה)','מחזירה את האותיות ממוינות לפי ABC','מחזירה את המחרוזת בלי האות הראשונה'], answer:1,
+   tests:[['abc'],['hello'],['abba'],[''],['Python 3']],
+   sol:'    return text[::-1]\n    # או עם לולאה:\n    # result = ""\n    # for ch in text:\n    #     result = ch + result\n    # return result' },
+
+ { name:'step12', params:[['word','str'],['n','int']], ret:'str', res:'line',
+   fn:(w,n)=>n<=0?'':w.repeat(Math.min(n, Math.ceil(400/Math.max(1,w.length))+1)),
+   hint:'נסו "ab" ו־3. אחר כך "hi" ו־0. ומה קורה עם מספר שלילי?',
+   choices:['מחזירה את word ואחריה המספר n','מחזירה את word עם n רווחים בסוף','מחזירה את n האותיות הראשונות של word','מחזירה את word חוזרת n פעמים ברצף'], answer:3,
+   tests:[['ab',3],['hi',0],['x',5],['ha',-2],['',4]],
+   sol:'    return word * n' },
+
+ { name:'step13', params:[['nums','list']], ret:'int', res:'count',
+   fn:a=>a.filter(x=>x>0).length,
+   hint:'נסו [1, 2, 3], אחר כך [5, -2, 7], ואז [0, 0]. מה נספר כאן?',
+   choices:['מחזירה את אורך הרשימה','מחזירה את סכום המספרים','מחזירה כמה מספרים חיוביים (גדולים מ־0) יש ברשימה','מחזירה כמה מספרים גדולים או שווים ל־0 יש ברשימה'], answer:2,
+   tests:[[[1,2,3]],[[5,-2,7]],[[0,0]],[[]],[[-1,-9,4,0,12]]],
+   sol:'    count = 0\n    for x in nums:\n        if x > 0:\n            count += 1\n    return count' },
+
+ { name:'step14', params:[['nums','list']], ret:'list', res:'kept',
+   fn:a=>a.filter(x=>pyMod(x,2)===0),
+   hint:'נסו [1, 2, 3, 4], ואחר כך [7, 9]. אילו מספרים "שורדים"?',
+   choices:['מחזירה רשימה רק עם המספרים הזוגיים','מחזירה רשימה רק עם המספרים האי־זוגיים','מחזירה את הרשימה בלי המספר הראשון','מחזירה רשימה רק עם המספרים החיוביים'], answer:0,
+   tests:[[[1,2,3,4]],[[7,9]],[[]],[[-2,0,5,6]],[[10,11,12]]],
+   sol:'    result = []\n    for x in nums:\n        if x % 2 == 0:\n            result.append(x)\n    return result' },
+
+ { name:'step15', params:[['n','int']], ret:'bool', res:'p',
+   fn:n=>{ if(n<2) return false; for(let d=2; d*d<=n; d++) if(n%d===0) return false; return true; },
+   hint:'נסו 2, 3, 4, 5, 6, 7, ואז 9. ומה עם 1?',
+   choices:['True אם n אי־זוגי','True אם n ראשוני (מתחלק רק ב־1 ובעצמו)','True אם n קטן מ־10','True אם n לא מתחלק ב־3'], answer:1,
+   tests:[[2],[3],[4],[9],[1],[0],[-7],[97],[91]],
+   sol:'    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True' },
+
+ { name:'step16', params:[['a','int'],['b','int']], ret:'int', res:'g',
+   fn:(a,b)=>{ a=Math.abs(a); b=Math.abs(b); while(b){ [a,b]=[b,a%b]; } return a; },
+   hint:'נסו 12 ו־18, אחר כך 7 ו־5, ואז 10 ו־30. איזה מספר "נכנס" בשניהם?',
+   choices:['מחזירה את הקטן מבין a ו־b','מחזירה את הכפולה המשותפת הקטנה ביותר','מחזירה את השארית של a חלקי b','מחזירה את המחלק המשותף הגדול ביותר של a ו־b'], answer:3,
+   tests:[[12,18],[7,5],[10,30],[0,9],[-8,12],[100,75]],
+   sol:'    a, b = abs(a), abs(b)\n    while b != 0:\n        a, b = b, a % b\n    return a' },
+];
+const RET_TYPES = ['int','float','bool','str','list'];
+
+/* =========================================================
+   State (saved in the browser)
+   ========================================================= */
+const KEY = 'py-functions-lab-v1';
+const fresh = () => ({ cur:0, steps: STEPS.map(() => ({ runs:[], open:false, q1:false, q2:false, done:false, bonus:false, code:null })) });
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); if (!S.steps || S.steps.length !== STEPS.length) S = fresh(); } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let busy = false;
+
+/* =========================================================
+   Rendering
+   ========================================================= */
+function renderTop(){
+  $('cDone').textContent = S.steps.filter(s => s.done).length;
+  $('cBonus').textContent = S.steps.filter(s => s.bonus).length;
+  $('cTot').textContent = STEPS.length;
+  $('tiles').innerHTML = STEPS.map((_, i) => {
+    const st = S.steps[i];
+    const cls = ['tile','sk', i === S.cur ? 'cur' : '', st.done ? 'done' : ''].join(' ');
+    const badge = st.bonus ? '★' : st.done ? '✓' : '';
+    return `<button type="button" class="${cls}" data-go="${i}" aria-label="שלב ${i+1}${st.done ? ' (פוצח)' : ''}" ${i===S.cur?'aria-current="step"':''}>${i+1}${badge ? `<span class="badge">${badge}</span>` : ''}</button>`;
+  }).join('');
+}
+
+function header(step, showRet){
+  const ps = step.params.map(([n, t]) => `<span>${n}: <span class="ty">${TYPE_LABEL[t]}</span></span>`).join(', ');
+  const rt = showRet ? `<span class="ty">${TYPE_LABEL[step.ret]}</span>` : '???';
+  return { html: ps, rt };
+}
+
+function renderStage(){
+  const i = S.cur, step = STEPS[i], st = S.steps[i];
+  const params = step.params.map(([n, t], k) =>
+    `<span class="pw"><span>${n}: <span class="ty">${TYPE_LABEL[t]}</span></span><span class="slot" id="ps${k}"></span></span>`).join(', ');
+  const rt = st.done ? `<span class="rt on">${TYPE_LABEL[step.ret]}</span>` : `<span class="rt" title="איזה טיפוס חוזר? זו אחת השאלות!">???</span>`;
+  const inputs = step.params.map(([n, t], k) =>
+    `<input class="arg" id="in${k}" data-k="${k}" placeholder="✎ כתבו כאן" aria-label="ערך לפרמטר ${n} (${TYPE_LABEL[t]})" autocomplete="off" spellcheck="false">`).join(', ');
+
+  $('stage').innerHTML = `
+  <section class="card sk" aria-labelledby="stTitle">
+    <div class="tape"></div>
+    <h2 id="stTitle">שלב ${i+1} מתוך ${STEPS.length}</h2>
+    <div class="code def sk">
+      <div><span class="kw">def</span> <span class="fn">${step.name}</span>(${params}) -&gt; ${rt}:</div>
+      <div class="body" id="body">
+        <div class="cm"># ??? מה קורה כאן</div>
+        <div><span class="kw">return</span> <span class="slot inl" id="retSlot"></span></div>
+      </div>
+    </div>
+    <div class="code call sk">
+      <span class="pw"><span>${step.res}</span><span class="slot" id="ansSlot"></span></span> = <span class="fn">${step.name}</span>(${inputs})
+    </div>
+    <div class="actions">
+      <button class="btn run" id="runBtn" type="button">▶ RUN</button>
+      <button class="btn found" id="foundBtn" type="button">גיליתי מה הפונקציה עושה!</button>
+      <button class="btn small" id="hintBtn" type="button" aria-expanded="false">רמז</button>
+    </div>
+    <p class="fb" id="fb" role="status" aria-live="polite"></p>
+    <p class="hint" id="hint" hidden>רמז: ${esc(step.hint)}</p>
+    <p class="note">אפשר לשנות את הערכים ולהריץ שוב ושוב, עד שמבינים מה הפונקציה עושה. (Enter = RUN)</p>
+  </section>
+
+  <section class="card sk">
+    <h2>הניסויים שלי בשלב הזה</h2>
+    <div id="hist"></div>
+  </section>
+
+  <section class="card sk" id="decode" ${st.open || st.done ? '' : 'hidden'}></section>`;
+
+  // restore last run into the boxes
+  const last = st.runs[st.runs.length - 1];
+  if (last){
+    step.params.forEach((_, k) => { $('in'+k).value = last.args[k]; fill($('ps'+k), last.args[k]); });
+    fill($('retSlot'), last.err ? '💥' : last.out, last.err);
+    fill($('ansSlot'), last.err ? last.out.split(':')[0] : last.out, last.err);
+  }
+  step.params.forEach((_, k) => sizeInput($('in'+k)));
+
+  $('runBtn').onclick = run;
+  $('foundBtn').onclick = openDecode;
+  $('hintBtn').onclick = e => { const h = $('hint'); h.hidden = !h.hidden; e.currentTarget.setAttribute('aria-expanded', String(!h.hidden)); };
+  document.querySelectorAll('input.arg').forEach(inp => {
+    inp.addEventListener('input', () => { inp.classList.remove('bad'); sizeInput(inp); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); run(); } });
+  });
+
+  renderHist();
+  if (st.open || st.done) renderDecode();
+}
+
+function sizeInput(inp){ inp.style.width = Math.max(120, Math.min(320, (inp.value.length + 2) * 10.5)) + 'px'; }
+function fill(slot, text, err){
+  slot.textContent = text; slot.title = text;
+  slot.classList.toggle('full', !err && text !== '');
+  slot.classList.toggle('err', !!err);
+}
+function clearSlots(){ document.querySelectorAll('#stage .slot').forEach(s => { s.textContent = ''; s.title = ''; s.classList.remove('full','err'); }); }
+
+function renderHist(){
+  const step = STEPS[S.cur], runs = S.steps[S.cur].runs;
+  if (!runs.length){ $('hist').innerHTML = '<p class="empty">עדיין לא הרצתם ערכים.</p>'; return; }
+  $('hist').innerHTML = '<ul class="hist">' + runs.map((r, k) => `
+    <li><span class="n">ניסוי ${k+1}</span>
+      <code>${esc(step.name)}(${esc(r.args.join(', '))})</code>
+      <span aria-hidden="true">←</span>
+      <code class="out ${r.err ? 'e' : ''}">${esc(r.out)}</code></li>`).reverse().join('') + '</ul>';
+}
+
+/* =========================================================
+   RUN
+   ========================================================= */
+function fly(fromEl, toEl, text, cls){
+  return new Promise(res => {
+    if (reduced){ res(); return; }
+    const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+    const c = document.createElement('div');
+    c.className = 'chip ' + (cls || ''); c.textContent = text.length > 30 ? text.slice(0, 29) + '…' : text;
+    document.body.appendChild(c);
+    const w = c.offsetWidth, h = c.offsetHeight;
+    const x0 = a.left + a.width/2 - w/2, y0 = a.top + a.height/2 - h/2;
+    const x1 = b.left + b.width/2 - w/2, y1 = b.top + b.height/2 - h/2;
+    const mx = (x0 + x1)/2, my = Math.min(y0, y1) - 40;
+    c.animate([
+      { left:x0+'px', top:y0+'px', transform:'scale(1)' },
+      { left:mx+'px', top:my+'px', transform:'scale(1.15) rotate(-4deg)' },
+      { left:x1+'px', top:y1+'px', transform:'scale(.9)' }
+    ], { duration:650, easing:'ease-in-out' }).onfinish = () => { c.remove(); res(); };
+    c.style.left = x0 + 'px'; c.style.top = y0 + 'px';
+  });
+}
+
+async function run(){
+  if (busy) return;
+  const i = S.cur, step = STEPS[i], st = S.steps[i];
+  const fb = $('fb'); fb.className = 'fb'; fb.textContent = '';
+  const parsed = step.params.map(([, t], k) => parseArg($('in'+k).value, t));
+  let msg = '';
+  parsed.forEach((p, k) => {
+    const bad = p.empty || p.err;
+    $('in'+k).classList.toggle('bad', !!bad);
+    if (p.err && !msg) msg = `${step.params[k][0]}: ${p.err}`;
+  });
+  if (parsed.some(p => p.empty)) msg = 'צריך למלא ערך לכל אחד מהפרמטרים.';
+  if (msg){ fb.className = 'fb bad'; fb.textContent = msg; return; }
+
+  const vals = parsed.map(p => p.v);
+  const args = vals.map((v, k) => pyRepr(v, step.params[k][1]));
+  let out, err = false;
+  try {
+    out = pyRepr(step.fn(...vals.map(v => Array.isArray(v) ? v.slice() : v)), step.ret);
+    if (out.length > 300) out = out.slice(0, 300) + '…';
+  } catch (e){
+    if (!(e instanceof PyError)) throw e;
+    out = e.message; err = true;
+  }
+
+  busy = true; $('runBtn').disabled = true;
+  clearSlots();
+  args.forEach((a, k) => { $('in'+k).value = a; sizeInput($('in'+k)); });
+  await Promise.all(args.map((a, k) => fly($('in'+k), $('ps'+k), a)));
+  args.forEach((a, k) => fill($('ps'+k), a));
+  const body = $('body'); body.classList.add('think');
+  await sleep(reduced ? 0 : 450);
+  body.classList.remove('think');
+  if (err){
+    fill($('retSlot'), '💥', true);
+    await fly($('retSlot'), $('ansSlot'), out.split(':')[0], 'err');
+    fill($('ansSlot'), out.split(':')[0], true);
+    fb.className = 'fb bad'; fb.textContent = 'הפונקציה קרסה: ' + out;
+  } else {
+    fill($('retSlot'), out);
+    await fly($('retSlot'), $('ansSlot'), out, 'ret');
+    fill($('ansSlot'), out);
+  }
+  st.runs.push({ args, out, err }); save();
+  renderHist();
+  busy = false; $('runBtn').disabled = false;
+}
+
+/* =========================================================
+   Decode: questions + bonus code
+   ========================================================= */
+function openDecode(){
+  const st = S.steps[S.cur];
+  const okRuns = st.runs.filter(r => !r.err).length;
+  if (okRuns < 2 && !st.done){
+    const fb = $('fb'); fb.className = 'fb bad';
+    fb.textContent = 'רגע! קודם תריצו לפחות 2 ניסויים עם ערכים שונים – רק כך אפשר לגלות. 🔬';
+    return;
+  }
+  st.open = true; save();
+  const d = $('decode'); d.hidden = false;
+  renderDecode();
+  d.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block:'start' });
+}
+
+function renderDecode(){
+  const i = S.cur, step = STEPS[i], st = S.steps[i];
+  const d = $('decode');
+  const head = header(step, true);
+  const q1 = RET_TYPES.map(t => {
+    const right = st.q1 && t === step.ret;
+    return `<button type="button" class="opt mono ${right ? 'right' : ''}" data-q1="${t}" ${st.q1 ? 'disabled' : ''}>${TYPE_LABEL[t]}</button>`;
+  }).join('');
+  const q2 = step.choices.map((c, k) => {
+    const right = st.q2 && k === step.answer;
+    return `<button type="button" class="opt ${right ? 'right' : ''}" data-q2="${k}" ${st.q2 ? 'disabled' : ''}>${esc(c)}</button>`;
+  }).join('');
+  const nextIdx = S.steps.findIndex((s, k) => k > i && !s.done);
+  const next = nextIdx >= 0 ? nextIdx : S.steps.findIndex(s => !s.done);
+
+  d.innerHTML = `
+    <div class="tape"></div>
+    <h2>פענוח הפונקציה</h2>
+    <div class="code def sk" style="margin-bottom:6px"><span class="kw">def</span> <span class="fn">${step.name}</span>(${head.html}) -&gt; ${st.done ? head.rt : '???'}:</div>
+
+    <p class="q">1. איזה טיפוס (type) הפונקציה מחזירה?</p>
+    <div class="opts" role="group" aria-label="טיפוס ההחזרה">${q1}</div>
+
+    <p class="q">2. מה הפונקציה עושה?</p>
+    <div class="opts col" role="group" aria-label="מה הפונקציה עושה">${q2}</div>
+    <p class="fb" id="dfb" role="status" aria-live="polite"></p>
+
+    ${st.done ? `
+      <div class="solved">✓ פיצחתם את ${step.name}! ${S.steps.every(s => s.done) ? 'וגם את כל המעבדה – כל הכבוד! 🎉' : ''}</div>
+      <h3>3. בונוס ★ – כתבו את הפונקציה בעצמכם</h3>
+      <p class="note" style="margin-top:0">כתבו את גוף הפונקציה בפייתון. כשתלחצו "בדיקה", הקוד ירוץ בפייתון אמיתי בדפדפן ויבדק מול כמה קריאות.</p>
+      <textarea class="ed" id="ed" spellcheck="false" aria-label="עורך קוד פייתון"></textarea>
+      <div class="actions">
+        <button class="btn run" id="checkBtn" type="button">▶ בדיקה</button>
+        ${next >= 0 && next !== i ? `<button class="btn" id="nextBtn" type="button">לשלב ${next+1} ←</button>` : ''}
+        ${st.bonus ? '<span class="stat">★ הבונוס שלכם!</span>' : ''}
+      </div>
+      <div id="pyout"></div>
+      <details><summary>הצצה לפתרון אפשרי</summary><pre>${esc(fullCode(step, step.sol))}</pre></details>
+    ` : ''}`;
+
+  d.querySelectorAll('[data-q1]').forEach(b => b.onclick = () => answer(b, 1, b.dataset.q1 === step.ret));
+  d.querySelectorAll('[data-q2]').forEach(b => b.onclick = () => answer(b, 2, +b.dataset.q2 === step.answer));
+
+  if (st.done){
+    const ed = $('ed');
+    ed.value = st.code ?? fullCode(step, '    # כתבו כאן את הקוד שלכם\n    pass');
+    ed.addEventListener('input', () => { st.code = ed.value; save(); });
+    ed.addEventListener('keydown', e => {
+      if (e.key === 'Tab' && !e.shiftKey){ e.preventDefault(); const p = ed.selectionStart; ed.setRangeText('    ', p, ed.selectionEnd, 'end'); st.code = ed.value; save(); }
+      if (e.key === 'Enter'){ // keep indentation
+        const p = ed.selectionStart, lineStart = ed.value.lastIndexOf('\n', p - 1) + 1;
+        const line = ed.value.slice(lineStart, p);
+        let ind = line.match(/^ */)[0];
+        if (/:\s*$/.test(line)) ind += '    ';
+        e.preventDefault(); ed.setRangeText('\n' + ind, p, ed.selectionEnd, 'end'); st.code = ed.value; save();
+      }
+    });
+    $('checkBtn').onclick = checkCode;
+    if ($('nextBtn')) $('nextBtn').onclick = () => go(next);
+  }
+}
+
+function fullCode(step, body){
+  const ps = step.params.map(([n, t]) => `${n}: ${TYPE_LABEL[t]}`).join(', ');
+  return `def ${step.name}(${ps}) -> ${TYPE_LABEL[step.ret]}:\n${body}`;
+}
+
+function answer(btn, q, ok){
+  const st = S.steps[S.cur], dfb = $('dfb');
+  if (!ok){
+    btn.classList.remove('wrong'); void btn.offsetWidth; btn.classList.add('wrong');
+    dfb.className = 'fb bad';
+    dfb.textContent = q === 1 ? 'לא בדיוק. הסתכלו שוב על התוצאות שחזרו בניסויים – איך הן נראות?' : 'לא בדיוק. אולי כדאי לנסות עוד ערכים שיבדילו בין האפשרויות? 🙂';
+    return;
+  }
+  if (q === 1) st.q1 = true; else st.q2 = true;
+  const justSolved = st.q1 && st.q2 && !st.done;
+  if (justSolved) st.done = true;
+  save();
+  renderDecode();
+  if (justSolved){ renderTop(); renderStage(); $('decode').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block:'start' }); }
+  else { $('dfb').className = 'fb good'; $('dfb').textContent = 'נכון! ✓'; }
+}
+
+/* ---------- Pyodide in a Web Worker (loaded only when needed) ---------- */
+const PYO = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+let pyReady = null, py = null;
+function loadPy(){
+  if (pyReady) return pyReady;
+  pyReady = new Promise((res, rej) => {
+    const go = () => loadPyodide({ indexURL: PYO }).then(p => { py = p; res(p); }, rej);
+    if (window.loadPyodide) { go(); return; }
+    const s = document.createElement('script');
+    s.src = PYO + 'pyodide.js';
+    s.onload = go;
+    s.onerror = () => rej(new Error('pyodide.js was not loaded'));
+    document.head.appendChild(s);
+  });
+  pyReady.catch(() => { pyReady = null; });
+  return pyReady;
+}
+async function runPython({ src, name, tests }){
+  await sleep(30); // let the "running…" message paint
+  try {
+    py.globals.set('SRC', src); py.globals.set('NAME', name); py.globals.set('TESTS_JSON', tests);
+    return JSON.parse(py.runPython($('harness').textContent));
+  } catch (err){ return { status:'crash', msg: errText(err) }; }
+}
+function errText(e){
+  if (!e) return '';
+  if (typeof e === 'string') return e;
+  if (e.message) return String(e.message);
+  try { return JSON.stringify(e); } catch { return String(e); }
+}
+
+async function checkCode(){
+  const i = S.cur, step = STEPS[i], st = S.steps[i];
+  const out = $('pyout'), btn = $('checkBtn');
+  const show = (cls, text) => { out.innerHTML = `<div class="pyout ${cls}">${esc(text)}</div>`; };
+  const src = $('ed').value;
+  if (!new RegExp(`def\\s+${step.name}\\s*\\(`).test(src)){ show('bad', `לא מצאתי את השורה def ${step.name}(...) – אל תמחקו את הכותרת של הפונקציה.`); return; }
+
+  const tests = [];
+  for (const t of step.tests){
+    try {
+      const exp = pyRepr(step.fn(...t.map(v => Array.isArray(v) ? v.slice() : v)), step.ret);
+      const args = t.map((v, k) => pyRepr(v, step.params[k][1]));
+      tests.push({ args, exp, call: `${step.name}(${args.join(', ')})` });
+    } catch {}
+  }
+
+  btn.disabled = true;
+  try {
+    if (!py) show('info', 'טוען פייתון לדפדפן… (בפעם הראשונה זה לוקח כמה שניות)');
+    await loadPy();
+    show('info', 'מריץ את הקוד שלכם…');
+    const r = await runPython({ src, name: step.name, tests: JSON.stringify(tests) });
+    if (r.status === 'ok'){
+      show('good', `✓ כל ${r.total} הבדיקות עברו! הפונקציה שלכם עובדת בדיוק כמו המקורית.`);
+      if (!st.bonus){ st.bonus = true; save(); renderTop(); renderDecode(); show2(); }
+    } else if (r.status === 'fail'){
+      show('bad', `✗ עברו ${r.passed} מתוך ${r.total} בדיקות.\n\n${r.call}\n  הקוד שלכם החזיר: ${r.got}\n  היה צריך להחזיר: ${r.exp}`);
+    } else if (r.status === 'syntax'){
+      show('bad', `שגיאה בקוד:\n${r.msg}\n\nבדקו נקודתיים (:) והזחה (4 רווחים).`);
+    } else if (r.status === 'noname'){
+      show('bad', `לא נמצאה פונקציה בשם ${step.name}.`);
+    } else if (r.status === 'timeout'){
+      show('bad', 'הקוד רץ יותר מ־3 שניות ונעצר. אולי יש לולאה שלא נגמרת?');
+    } else {
+      show('bad', 'משהו השתבש: ' + (r.msg || ''));
+    }
+  } catch (e){
+    show('bad', 'לא הצלחתי לטעון את פייתון (צריך חיבור לאינטרנט).\n' + errText(e));
+  } finally {
+    if ($('checkBtn')) $('checkBtn').disabled = false;
+  }
+  function show2(){ $('pyout').innerHTML = `<div class="pyout good">✓ כל הבדיקות עברו! קיבלתם ★ בונוס.</div>`; }
+}
+
+/* =========================================================
+   Navigation, print, reset
+   ========================================================= */
+function go(i){
+  if (busy) return;
+  S.cur = i; save(); renderTop(); renderStage();
+  $('stage').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block:'start' });
+}
+$('tiles').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) go(+b.dataset.go); });
+
+$('resetBtn').onclick = () => {
+  if (confirm('למחוק את כל ההתקדמות, הניסויים והקוד שכתבתם?')){ S = fresh(); save(); renderTop(); renderStage(); }
+};
+
+$('pdfBtn').onclick = () => {
+  const done = S.steps.filter(s => s.done).length, bonus = S.steps.filter(s => s.bonus).length;
+  $('print').innerHTML = `
+    <h1 style="font-size:44px">מעבדת הפונקציות – פייתון</h1>
+    <p>שם: ____________________ &nbsp;&nbsp; תאריך: ${new Date().toLocaleDateString('he-IL')} &nbsp;&nbsp; פוצחו: ${done}/${STEPS.length} &nbsp;&nbsp; בונוסים: ${bonus}</p>
+    ${STEPS.map((step, i) => {
+      const st = S.steps[i];
+      const ps = step.params.map(([n, t]) => `${n}: ${TYPE_LABEL[t]}`).join(', ');
+      return `<div class="ps">
+        <b>שלב ${i+1}</b> ${st.done ? '✓' : ''} ${st.bonus ? '★' : ''}
+        <pre>def ${step.name}(${esc(ps)}) -> ${st.done ? TYPE_LABEL[step.ret] : '???'}:</pre>
+        <div>ניסויים: ${st.runs.length ? st.runs.map(r => `<code>${esc(step.name)}(${esc(r.args.join(', '))}) → ${esc(r.out)}</code>`).join(' &nbsp;|&nbsp; ') : '—'}</div>
+        <div>מה הפונקציה עושה: ${st.done ? esc(step.choices[step.answer]) : '______________________________________'}</div>
+        ${st.bonus && st.code ? `<pre>${esc(st.code)}</pre>` : ''}
+      </div>`;
+    }).join('')}`;
+  window.print();
+};
+
+renderTop();
+renderStage();
+</script>
+</body>
+</html>
